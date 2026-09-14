@@ -3,5 +3,5 @@
 window.COUNSEL_CONFIG = {
   endpoint: ['127.0.0.1', 'localhost'].includes(location.hostname)
     ? '/api/chat'
-    : 'https://escape-surfaces-polo-swing.trycloudflare.com/api/chat',
+    : 'https://pupils-thinks-medium-perception.trycloudflare.com/api/chat',
 };
