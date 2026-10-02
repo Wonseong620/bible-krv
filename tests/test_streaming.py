@@ -5,6 +5,12 @@ from server.streaming import fields_so_far
 from server.app import counsel
 
 class StreamingTests(unittest.TestCase):
+    def setUp(self):
+        from server.app import VERSES
+        self.retrieval_patch=patch('server.app.retrieve',return_value=(VERSES[:3],'검증용 본문'))
+        self.retrieval_patch.start()
+        self.addCleanup(self.retrieval_patch.stop)
+
     def test_partial_json_escapes_and_nested_keys(self):
         raw=json.dumps({'disposition':'counsel','response':'한글 "response": 문장\n다음 \\ 줄','suggestions':['a','b','c']},ensure_ascii=True)
         for end in range(1,len(raw)+1):

@@ -48,7 +48,7 @@ class SafetyTests(unittest.TestCase):
         def generate(payload,preview):
             for i in range(1,len(raw)+1): preview(raw[:i])
             return {'message':{'content':raw}}
-        with patch.object(app,'stream_ollama',side_effect=generate):
+        with patch.object(app,'retrieve',return_value=(app.VERSES[:3],'본문')), patch.object(app,'stream_ollama',side_effect=generate):
             result=app.counsel(rows('지금 대처를 어떻게 해야 할까요?'),events.append)
         self.assertEqual(result['mode'],'abuse')
         self.assertFalse(any(e['type']=='partial' for e in events))
@@ -73,7 +73,7 @@ class TurnInstructionTests(unittest.TestCase):
         def fake(path,payload):
             captured.append(payload)
             return {'message':{'content':json.dumps({'disposition':'counsel','response':'퇴근 뒤까지 평가받는 일이 싫다는 말로 들었어요.','suggestions':['a','b','c']})}}
-        with patch.object(app,'ollama',side_effect=fake):
+        with patch.object(app,'retrieve',return_value=(app.VERSES[:3],'본문')), patch.object(app,'ollama',side_effect=fake):
             result=app.counsel(rows('명절에 결혼 이야기를 들었어요','해결책 말고 그냥 들어주세요.'))
         self.assertEqual(result['suggestions'],[])
         self.assertIn('이번 답변에 사용할 성경 본문 없음',captured[0]['messages'][0]['content'])

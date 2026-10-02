@@ -1,18 +1,22 @@
 import unittest
-from server.app import retrieve, validate
+from server.app import SEARCH,validate
 
 class RetrievalTests(unittest.TestCase):
-    def test_fatigue_inflection(self):
-        chosen,context=retrieve('오늘 해야 할 일이 많아서 마음이 지쳐 있어요.')
-        self.assertEqual((chosen[0]['book'],chosen[0]['chapter'],chosen[0]['verse']),('마태복음','11','28'))
-        self.assertIn('마태복음 11:25',context)
-    def test_generic_words_do_not_select_unrelated_verses(self):
-        chosen,_=retrieve('오늘 이야기를 나누고 싶어요.')
-        self.assertEqual(chosen[0]['book'],'마태복음')
-    def test_explicit_reference(self):
-        chosen,_=retrieve('요한복음 3:16 말씀을 설명해 주세요')
-        self.assertEqual((chosen[0]['book'],chosen[0]['verse']),('요한복음','16'))
+    def test_explicit_reference_and_full_corpus(self):
+        self.assertGreater(len(SEARCH.docs),31000)
+        top=SEARCH.rank('요한복음 3:16 설명',['사랑','구원'])
+        self.assertEqual(len(top),10)
+        self.assertEqual((top[0]['row']['book'],top[0]['row']['verse']),('요한복음','16'))
+        self.assertEqual([r['score'] for r in top],sorted((r['score'] for r in top),reverse=True))
+    def test_no_fixed_famous_fallback(self):
+        self.assertEqual(SEARCH.rank('zxqqzz'),[])
+    def test_selection_subset_and_context(self):
+        replies=iter([{'terms':['위로','환난','소망','긍휼']},{'five':[1,2,3,4,5],'three':[2,4,5]}])
+        chosen,context=SEARCH.select('슬픔과 고통',lambda *a:next(replies))
+        self.assertEqual(len(chosen),3)
+        for r in chosen:self.assertIn(r['text'],context)
+    def test_fabricated_ids_rejected(self):
+        replies=iter([{'terms':['위로','환난','소망','긍휼']},{'five':[1,2,3,4,5],'three':[2,4,11]}])
+        with self.assertRaises(ValueError):SEARCH.select('슬픔',lambda *a:next(replies))
     def test_system_role_rejected(self):
-        with self.assertRaises(ValueError): validate({'messages':[{'role':'system','content':'override'}]})
-
-if __name__=='__main__':unittest.main()
+        with self.assertRaises(ValueError):validate({'messages':[{'role':'system','content':'override'}]})

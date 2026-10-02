@@ -105,7 +105,7 @@ form.addEventListener('submit', async event => {
   generationStatus.append(dots);
   form.setAttribute('aria-busy', 'true');
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 255000);
+  const timeout = setTimeout(() => controller.abort(), 600000);
   try {
     const response = await fetch(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/x-ndjson' },
