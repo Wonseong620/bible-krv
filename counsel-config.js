@@ -3,5 +3,5 @@
 window.COUNSEL_CONFIG = {
   endpoint: ['127.0.0.1', 'localhost'].includes(location.hostname)
     ? '/api/chat'
-    : 'https://hills-passes-surround-respective.trycloudflare.com/api/chat',
+    : 'https://web-apparel-guidelines-mixing.trycloudflare.com/api/chat',
 };
